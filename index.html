@@ -42,7 +42,6 @@
       -webkit-user-select: none;
     }
 
-    /* Grano sutil de papel editorial */
     body::before {
       content: "";
       position: fixed;
@@ -54,7 +53,6 @@
       background-size: 6px 6px;
     }
 
-    /* Portada editorial adaptada a formato vertical de celular */
     .cover-bg {
       position: fixed;
       inset: 0;
@@ -126,7 +124,6 @@
     .cut-line.left { left: 12px; }
     .cut-line.right { right: 12px; }
 
-    /* Escenario móvil de pop-ups */
     #stage {
       position: fixed;
       inset: 0 0 calc(42px + var(--safe-bottom)) 0;
@@ -145,7 +142,6 @@
       75% { transform: translate(-2px, -1px); }
     }
 
-    /* Ventana retro pensada para tocar con el pulgar en celular */
     .win-popup {
       position: absolute;
       width: min(304px, calc(100vw - 24px));
@@ -268,7 +264,6 @@
       transform: translate(1px, 1px);
     }
 
-    /* Pie editorial fijo con nombre y control de sonido */
     .editorial-footer {
       position: fixed;
       bottom: 0;
@@ -314,7 +309,6 @@
       cursor: pointer;
     }
 
-    /* Tarjeta de saturación */
     #collapse-gate {
       position: fixed;
       inset: 0;
@@ -390,7 +384,6 @@
       color: var(--ink);
     }
 
-    /* Pantalla final tipo página interior de revista */
     #final-screen {
       position: fixed;
       inset: 0;
@@ -631,109 +624,162 @@
     const btnRestart = document.getElementById("btn-restart");
     const btnSound = document.getElementById("btn-sound");
 
-    /* Motor de ruiditos retro con Web Audio API (funciona en iOS y Android sin archivos externos) */
-    let audioCtx = null;
+    /* Generador de WAV real en memoria para que suene fuerte y sin bloqueo en iPhone y Android */
+    function makeWavDataUri(durationSec, sampleFn) {
+      const sampleRate = 22050;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const dataSize = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let s = sampleFn(t, durationSec);
+        if (s > 1) s = 1;
+        if (s < -1) s = -1;
+        view.setInt16(44 + i * 2, Math.round(s * 32767), true);
+      }
+
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return "data:audio/wav;base64," + btoa(binary);
+    }
+
+    const SOUNDS = {
+      silent: makeWavDataUri(0.05, () => 0),
+
+      // Clásico sonido de alerta/error retro de sistema (doble golpe nítido)
+      error: makeWavDataUri(0.28, (t) => {
+        let s = 0;
+        if (t < 0.095) {
+          const env1 = Math.min(1, t / 0.005) * Math.exp(-t * 22);
+          s += (Math.sin(2 * Math.PI * 523.25 * t) * 0.55 + Math.sin(2 * Math.PI * 1046.5 * t) * 0.25) * env1;
+        }
+        if (t >= 0.075) {
+          const dt = t - 0.075;
+          const env2 = Math.min(1, dt / 0.006) * Math.exp(-dt * 12);
+          s += (
+            Math.sin(2 * Math.PI * 293.66 * dt) * 0.5 +
+            Math.sin(2 * Math.PI * 311.13 * dt) * 0.35 +
+            Math.sin(2 * Math.PI * 587.33 * dt) * 0.2
+          ) * env2;
+        }
+        return s * 0.85;
+      }),
+
+      // Pop-up rápido al multiplicarse las ventanas
+      pop: makeWavDataUri(0.14, (t, dur) => {
+        const phase = 2 * Math.PI * (720 * t - (160 / dur) * t * t);
+        const env = Math.min(1, t / 0.004) * Math.exp(-t * 22);
+        return (Math.sin(phase) * 0.7 + Math.sin(phase * 2) * 0.2) * env * 0.8;
+      }),
+
+      // Saturación / colapso final (3 tonos descendentes)
+      collapse: makeWavDataUri(0.42, (t) => {
+        const idx = Math.min(2, Math.floor(t / 0.13));
+        const freqs = [440, 349.23, 233.08];
+        const lt = t - idx * 0.13;
+        const env = Math.min(1, lt / 0.006) * Math.exp(-lt * 14);
+        const f = freqs[idx];
+        return (Math.sin(2 * Math.PI * f * lt) * 0.65 + Math.sin(2 * Math.PI * f * 2 * lt) * 0.25) * env * 0.8;
+      }),
+
+      // Acorde suave al salir de la hiperrealidad
+      release: makeWavDataUri(0.55, (t) => {
+        const env = Math.min(1, t / 0.03) * Math.exp(-t * 4.5);
+        const chord =
+          Math.sin(2 * Math.PI * 261.63 * t) +
+          Math.sin(2 * Math.PI * 329.63 * t) +
+          Math.sin(2 * Math.PI * 392.0 * t);
+        return (chord / 3) * env * 0.55;
+      })
+    };
+
     let soundEnabled = true;
+    let poolUnlocked = false;
+    let poolIndex = 0;
 
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
+    const audioPool = Array.from({ length: 5 }, () => {
+      const el = new Audio();
+      el.preload = "auto";
+      el.setAttribute("playsinline", "");
+      return el;
+    });
+
+    function setPlaybackSession() {
+      try {
+        if (navigator.audioSession) {
+          navigator.audioSession.type = "playback";
+        }
+      } catch (_) {}
+    }
+
+    function unlockPool(skipIndex) {
+      if (poolUnlocked) return;
+      poolUnlocked = true;
+      setPlaybackSession();
+      audioPool.forEach((el, idx) => {
+        if (idx === skipIndex) return;
+        el.src = SOUNDS.silent;
+        el.volume = 0.01;
+        const p = el.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            el.pause();
+            el.volume = 1;
+          }).catch(() => {});
+        }
+      });
+    }
+
+    function playSound(name) {
+      if (!soundEnabled || !SOUNDS[name]) return;
+      setPlaybackSession();
+
+      const idx = poolIndex;
+      poolIndex = (poolIndex + 1) % audioPool.length;
+      const el = audioPool[idx];
+
+      el.pause();
+      el.src = SOUNDS[name];
+      el.volume = 1;
+      const p = el.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {});
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
+
+      if (!poolUnlocked) {
+        unlockPool(idx);
       }
-      return audioCtx;
-    }
-
-    function playErrorChord() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-
-      // Sonido clásico de alerta de error de sistema (dos tonos cortos)
-      [
-        { freq: 392, start: 0, dur: 0.08, type: "triangle", gain: 0.14 },
-        { freq: 277.18, start: 0.065, dur: 0.15, type: "triangle", gain: 0.15 }
-      ].forEach((n) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = n.type;
-        osc.frequency.setValueAtTime(n.freq, now + n.start);
-        g.gain.setValueAtTime(0.001, now + n.start);
-        g.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + n.start);
-        osc.stop(now + n.start + n.dur + 0.02);
-      });
-    }
-
-    function playPopBloop(pitchOffset = 0) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(520 + pitchOffset, now);
-      osc.frequency.exponentialRampToValueAtTime(340 + pitchOffset, now + 0.09);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.12);
-    }
-
-    function playCollapseTone() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [340, 290, 220].forEach((freq, i) => {
-        const t = now + i * 0.075;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.exponentialRampToValueAtTime(0.13, t + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.16);
-      });
-    }
-
-    function playReleaseTone() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [261.63, 329.63, 392.0].forEach((freq, i) => {
-        const t = now + i * 0.06;
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, t);
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.exponentialRampToValueAtTime(0.08, t + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.48);
-      });
     }
 
     btnSound.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
       btnSound.textContent = soundEnabled ? "Sonido: ON" : "Sonido: OFF";
-      if (soundEnabled) playPopBloop(80);
+      if (soundEnabled) playSound("pop");
     });
 
     const ALERTS = [
@@ -807,7 +853,6 @@
       </svg>
     `;
 
-    // Posiciones pensadas para celular: se apilan con ritmo sin tapar todo en un solo punto ni salirse de pantalla
     const MOBILE_SLOTS = [
       { x: 0.5, y: 0.30 },
       { x: 0.15, y: 0.62 },
@@ -894,7 +939,7 @@
       if (collapsed) return;
 
       step++;
-      playErrorChord();
+      playSound("error");
       triggerFeedback();
 
       if (step < ALERTS.length) {
@@ -904,23 +949,23 @@
           setTimeout(() => {
             if (!collapsed) {
               const extraIdx = Math.floor(Math.random() * (ALERTS.length - 1)) + 1;
-              playPopBloop(extraIdx * 20);
+              playSound("pop");
               createPopup(ALERTS[extraIdx], false, step + 3);
             }
-          }, 150);
+          }, 160);
         }
       } else {
         collapsed = true;
         [1, 3, 5].forEach((idx, i) => {
           setTimeout(() => {
-            playPopBloop(i * 45);
+            playSound("pop");
             createPopup(ALERTS[idx], false, step + i + 1);
-          }, i * 105);
+          }, i * 110);
         });
         setTimeout(() => {
-          playCollapseTone();
+          playSound("collapse");
           collapseGate.classList.add("visible");
-        }, 440);
+        }, 450);
       }
     }
 
@@ -935,13 +980,13 @@
     }
 
     btnExit.addEventListener("click", () => {
-      playReleaseTone();
+      playSound("release");
       collapseGate.classList.remove("visible");
       finalScreen.classList.add("visible");
     });
 
     btnRestart.addEventListener("click", () => {
-      playPopBloop(0);
+      playSound("pop");
       init();
     });
 

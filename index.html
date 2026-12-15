@@ -3,20 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HIPERREAL // ERROR 404 — Abril Mancuso</title>
+  <title>VOGUE // ERROR 404 — Abril Mancuso</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-paper: #f2efe9;
+      --paper: #f4f1ea;
+      --paper-dark: #ebe6dc;
       --ink: #111111;
-      --win-bg: #d4d0c8;
-      --win-bar-1: #0a246a;
-      --win-bar-2: #3a6ea5;
-      --neon-orange: #ff4f24;
-      --neon-yellow: #f7ea2e;
-      --stamp-red: #b8292f;
+      --muted: #59554e;
+      --line: rgba(17, 17, 17, 0.16);
+      --stamp: #b8292f;
+      --win-bg: #d9d6cf;
+      --win-light: #ffffff;
+      --win-shadow: #6e6c68;
+      --win-dark: #2c2b29;
+      --win-bar-1: #0b2b7a;
+      --win-bar-2: #2d6cb5;
     }
 
     * {
@@ -30,182 +34,159 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--bg-paper);
+      background-color: var(--paper);
       color: var(--ink);
-      font-family: "Space Mono", ui-monospace, Menlo, monospace;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
       user-select: none;
     }
 
-    /* Fondo editorial sutil conectado con la gigantografía */
-    .editorial-bg {
+    /* Textura sutil de papel editorial */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: radial-gradient(#000 0.75px, transparent 0.75px);
+      background-size: 6px 6px;
+    }
+
+    /* Fondo fiel a la portada de VOGUE */
+    .cover-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      pointer-events: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 64px 20px 56px;
-      background-image:
-        radial-gradient(rgba(17, 17, 17, 0.06) 1px, transparent 1px);
-      background-size: 18px 18px;
-      overflow: hidden;
+      padding: 18px 20px 48px;
+      pointer-events: none;
     }
 
-    .bg-masthead {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(3.6rem, 18vw, 9rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 0.85;
-      color: rgba(17, 17, 17, 0.08);
+    .cover-top {
       text-align: center;
     }
 
-    .bg-cutline {
+    .masthead {
+      font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+      font-size: clamp(4.6rem, 23vw, 9.5rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 0.82;
+      color: var(--ink);
+      transform: scaleY(1.12);
+    }
+
+    .issue-meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .cover-sides {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      padding: 26px 0 18px;
+    }
+
+    .side-left {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.45rem, 6.5vw, 2.2rem);
+      line-height: 0.96;
+      letter-spacing: 0.01em;
+      color: rgba(17, 17, 17, 0.88);
+    }
+
+    .side-right {
+      align-self: flex-end;
+      text-align: right;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.5rem, 6.8vw, 2.3rem);
+      line-height: 0.96;
+      color: rgba(17, 17, 17, 0.88);
+    }
+
+    /* Líneas punteadas sutiles como en la lámina */
+    .cut-line {
       position: fixed;
-      top: 56px;
-      bottom: 40px;
+      top: 120px;
+      bottom: 64px;
       width: 1px;
-      border-left: 1.5px dashed rgba(17, 17, 17, 0.2);
+      border-left: 1.5px dashed rgba(17, 17, 17, 0.22);
       pointer-events: none;
       z-index: 0;
     }
-    .bg-cutline.left { left: 16px; }
-    .bg-cutline.right { right: 16px; }
+    .cut-line.left { left: 16px; }
+    .cut-line.right { right: 16px; }
 
-    .bg-sub {
-      text-align: center;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: rgba(17, 17, 17, 0.38);
-    }
-
-    /* Barra superior de estado (HUD) */
-    .hud {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 50px;
-      background: #111111;
-      color: #f2efe9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      z-index: 900;
-      border-bottom: 2px solid var(--neon-orange);
-    }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .hud-stat {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-    }
-
-    .hud-label {
-      font-size: 9px;
-      color: #9e9b93;
-      text-transform: uppercase;
-    }
-
-    .hud-val {
-      font-weight: 700;
-      font-size: 12px;
-    }
-
-    .hud-val.danger { color: var(--neon-orange); }
-    .hud-val.warn { color: var(--neon-yellow); }
-
-    .hud-tag {
-      background: var(--neon-yellow);
-      color: #111111;
-      font-weight: 700;
-      font-size: 10px;
-      padding: 3px 7px;
-      text-transform: uppercase;
-      transform: rotate(-1.5deg);
-    }
-
-    /* Escenario de pop-ups */
+    /* Escenario donde se apilan los pop-ups */
     #stage {
       position: fixed;
-      inset: 50px 0 36px 0;
+      inset: 0 0 38px 0;
       z-index: 10;
       overflow: hidden;
     }
 
     #stage.shake {
-      animation: stageShake 0.28s linear 2;
+      animation: subtleShake 0.22s linear 1;
     }
 
-    @keyframes stageShake {
+    @keyframes subtleShake {
       0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-4px, 3px); }
-      50% { transform: translate(4px, -3px); }
-      75% { transform: translate(-3px, -2px); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, -1px); }
     }
 
-    /* Ventana retro estilo póster */
+    /* Ventana retro fiel al sticker de ERROR 404 de la portada */
     .win-popup {
       position: absolute;
-      width: min(320px, calc(100vw - 26px));
+      width: min(312px, calc(100vw - 28px));
       background: var(--win-bg);
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
-      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.28);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16), 2px 3px 0 rgba(0, 0, 0, 0.12);
       font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-      color: #000000;
-      animation: popIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      color: #111111;
+      animation: popIn 0.13s ease-out;
     }
 
     @keyframes popIn {
-      from { transform: scale(0.88); opacity: 0; }
+      from { transform: scale(0.92); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
     .win-titlebar {
+      height: 24px;
       background: linear-gradient(90deg, var(--win-bar-1), var(--win-bar-2));
       color: #ffffff;
-      padding: 4px 6px;
+      padding: 0 4px 0 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
 
-    .win-titlebar.alert-red {
-      background: linear-gradient(90deg, #7c1116, var(--stamp-red));
-    }
-
-    .win-titlebar.alert-black {
-      background: #111111;
-      color: var(--neon-yellow);
-    }
-
     .win-close {
-      width: 18px;
+      width: 17px;
       height: 16px;
       background: var(--win-bg);
-      color: #000000;
-      border-top: 1.5px solid #ffffff;
-      border-left: 1.5px solid #ffffff;
-      border-right: 1.5px solid #404040;
-      border-bottom: 1.5px solid #404040;
+      color: #111111;
+      border-top: 1.5px solid var(--win-light);
+      border-left: 1.5px solid var(--win-light);
+      border-right: 1.5px solid var(--win-dark);
+      border-bottom: 1.5px solid var(--win-dark);
       font-size: 11px;
       font-weight: 700;
       line-height: 1;
@@ -215,14 +196,14 @@
     }
 
     .win-close:active {
-      border-top: 1.5px solid #404040;
-      border-left: 1.5px solid #404040;
-      border-right: 1.5px solid #ffffff;
-      border-bottom: 1.5px solid #ffffff;
+      border-top: 1.5px solid var(--win-dark);
+      border-left: 1.5px solid var(--win-dark);
+      border-right: 1.5px solid var(--win-light);
+      border-bottom: 1.5px solid var(--win-light);
     }
 
     .win-body {
-      padding: 14px 12px 12px;
+      padding: 16px 14px 14px;
       display: flex;
       gap: 12px;
       align-items: flex-start;
@@ -230,167 +211,182 @@
 
     .win-icon {
       flex-shrink: 0;
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
+      margin-top: 1px;
     }
 
     .win-text {
       font-size: 13px;
-      line-height: 1.38;
+      line-height: 1.4;
+      color: #111111;
     }
 
     .win-text strong {
       display: block;
-      margin-bottom: 3px;
-      font-size: 13px;
-    }
-
-    .win-tag {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 5px;
-      font-family: "Space Mono", monospace;
-      font-size: 10px;
       font-weight: 700;
-      text-transform: uppercase;
-      background: #111111;
-      color: #ffffff;
+      margin-bottom: 3px;
     }
 
-    .win-tag.orange {
-      background: var(--neon-orange);
-      color: #111111;
-    }
-
-    .win-tag.yellow {
-      background: var(--neon-yellow);
-      color: #111111;
+    .win-text span {
+      display: block;
+      font-size: 12.5px;
+      color: #242424;
     }
 
     .win-actions {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      padding: 0 12px 12px;
+      gap: 10px;
+      padding: 2px 14px 14px;
     }
 
     .win-btn {
-      min-width: 92px;
+      min-width: 96px;
       padding: 6px 12px;
       background: var(--win-bg);
-      color: #000000;
+      color: #111111;
       font-family: Tahoma, "Segoe UI", Arial, sans-serif;
       font-size: 12px;
-      border-top: 2px solid #ffffff;
-      border-left: 2px solid #ffffff;
-      border-right: 2px solid #404040;
-      border-bottom: 2px solid #404040;
+      border-top: 1.5px solid var(--win-light);
+      border-left: 1.5px solid var(--win-light);
+      border-right: 1.5px solid var(--win-dark);
+      border-bottom: 1.5px solid var(--win-dark);
       cursor: pointer;
     }
 
     .win-btn.primary {
-      outline: 1px dotted #000000;
+      outline: 1px dotted #111111;
       outline-offset: -4px;
-      font-weight: 700;
     }
 
     .win-btn:active {
-      border-top: 2px solid #404040;
-      border-left: 2px solid #404040;
-      border-right: 2px solid #ffffff;
-      border-bottom: 2px solid #ffffff;
+      border-top: 1.5px solid var(--win-dark);
+      border-left: 1.5px solid var(--win-dark);
+      border-right: 1.5px solid var(--win-light);
+      border-bottom: 1.5px solid var(--win-light);
       transform: translate(1px, 1px);
     }
 
-    /* Overlay de colapso para salir del bucle */
+    /* Pie editorial fijo y limpio */
+    .editorial-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 38px;
+      background: rgba(244, 241, 234, 0.92);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      z-index: 900;
+    }
+
+    .editorial-footer strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Tarjeta de saturación (papel editorial, no neón) */
     #collapse-gate {
       position: fixed;
-      inset: 50px 0 36px 0;
+      inset: 0;
       z-index: 950;
-      background: rgba(17, 17, 17, 0.72);
-      backdrop-filter: blur(2px);
+      background: rgba(244, 241, 234, 0.76);
+      backdrop-filter: blur(3px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
     }
 
     #collapse-gate.visible {
       display: flex;
-      animation: fadeIn 0.25s ease;
+      animation: fadeIn 0.3s ease;
     }
 
     .collapse-card {
-      width: min(340px, 100%);
-      background: #111111;
-      color: #f2efe9;
-      border: 2px solid var(--neon-orange);
-      padding: 22px 18px;
+      width: min(350px, 100%);
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      padding: 28px 22px 24px;
       text-align: center;
-      box-shadow: 6px 6px 0 var(--neon-yellow);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
     }
 
-    .collapse-eyebrow {
+    .stamp-pill {
       display: inline-block;
-      background: var(--neon-orange);
-      color: #111111;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      letter-spacing: 0.1em;
+      border: 1.5px solid var(--stamp);
+      color: var(--stamp);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      padding: 3px 9px;
+      margin-bottom: 14px;
+      transform: rotate(-1.5deg);
     }
 
     .collapse-card h2 {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: 24px;
-      line-height: 1.15;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.05;
       margin-bottom: 10px;
+      color: var(--ink);
     }
 
     .collapse-card p {
-      font-size: 12px;
-      line-height: 1.5;
-      color: #d7d3ca;
-      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 22px;
     }
 
     .exit-btn {
       width: 100%;
       padding: 13px 16px;
-      background: var(--neon-yellow);
-      color: #111111;
-      border: none;
-      font-family: "Space Mono", monospace;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
     .exit-btn:active {
-      transform: scale(0.98);
+      background: transparent;
+      color: var(--ink);
     }
 
-    /* Pantalla final editorial */
+    /* Pantalla final: página interior de revista */
     #final-screen {
       position: fixed;
       inset: 0;
       z-index: 1100;
-      background: #0e0e0e;
-      color: #f2efe9;
+      background: var(--paper);
+      color: var(--ink);
       display: none;
       overflow-y: auto;
-      padding: 36px 22px 44px;
+      padding: 26px 22px 34px;
     }
 
     #final-screen.visible {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      animation: fadeIn 0.45s ease;
+      animation: fadeIn 0.4s ease;
     }
 
     @keyframes fadeIn {
@@ -399,238 +395,211 @@
     }
 
     .final-inner {
-      max-width: 540px;
+      max-width: 520px;
       width: 100%;
       margin: 0 auto;
     }
 
-    .final-badge {
-      display: inline-block;
-      border: 1px solid var(--neon-orange);
-      color: var(--neon-orange);
+    .final-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ink);
+      margin-bottom: 28px;
       font-size: 10px;
-      font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding: 4px 9px;
-      margin-bottom: 20px;
+    }
+
+    .final-kicker {
+      display: inline-block;
+      color: var(--stamp);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
     .final-title {
-      font-family: "Playfair Display", Georgia, serif;
-      font-size: clamp(2rem, 8.5vw, 3.1rem);
-      line-height: 1.05;
-      font-weight: 700;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.4rem, 10vw, 3.6rem);
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
       margin-bottom: 20px;
-      color: #ffffff;
+      color: var(--ink);
     }
 
     .final-title em {
       font-style: italic;
-      color: var(--neon-yellow);
-    }
-
-    .final-divider {
-      width: 52px;
-      height: 2px;
-      background: var(--neon-orange);
-      margin-bottom: 20px;
+      font-weight: 500;
     }
 
     .final-copy {
-      font-size: 13px;
-      line-height: 1.68;
-      color: #dedad0;
-      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #262420;
+      margin-bottom: 14px;
     }
 
-    .final-copy strong {
-      color: #ffffff;
+    .theory-list {
+      margin: 24px 0 26px;
+      border-top: 1px solid var(--line);
     }
 
-    .theory-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin: 22px 0 26px;
+    .theory-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
     }
 
-    .theory-box {
-      border: 1px solid rgba(242, 239, 233, 0.2);
-      background: rgba(255, 255, 255, 0.03);
-      padding: 12px 14px;
-    }
-
-    .theory-box span {
+    .theory-item span {
       display: block;
       font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--neon-yellow);
-      margin-bottom: 4px;
+      color: var(--ink);
+      margin-bottom: 5px;
     }
 
-    .theory-box p {
-      font-size: 12px;
-      line-height: 1.5;
-      color: #cfcbc1;
+    .theory-item p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
     }
 
     .restart-btn {
       background: transparent;
-      color: #f2efe9;
-      border: 1px solid rgba(242, 239, 233, 0.45);
-      padding: 10px 16px;
-      font-family: "Space Mono", monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 11px 18px;
+      font-family: "Inter", sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .restart-btn:hover {
-      background: #f2efe9;
-      color: #0e0e0e;
+    .restart-btn:hover,
+    .restart-btn:active {
+      background: var(--ink);
+      color: var(--paper);
     }
 
     .final-signature {
-      max-width: 540px;
+      max-width: 520px;
       width: 100%;
       margin: 34px auto 0;
-      padding-top: 16px;
-      border-top: 1px solid rgba(242, 239, 233, 0.18);
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 11px;
-      color: #9e9a90;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     .final-signature strong {
-      color: #f2efe9;
-      font-weight: 700;
-    }
-
-    /* Barra fija inferior visible durante toda la experiencia */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 36px;
-      background: #111111;
-      color: #f2efe9;
-      border-top: 1px solid rgba(242, 239, 233, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      z-index: 980;
-    }
-
-    .bottom-bar strong {
-      color: var(--neon-yellow);
+      color: var(--ink);
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <div class="editorial-bg" aria-hidden="true">
-    <div class="bg-masthead">VOGUE</div>
-    <div class="bg-sub">Exceso en simulacro · Exceso en simplificación</div>
-    <div class="bg-masthead">COUTURE</div>
-  </div>
-  <div class="bg-cutline left" aria-hidden="true"></div>
-  <div class="bg-cutline right" aria-hidden="true"></div>
+  <div class="cover-bg" aria-hidden="true">
+    <div class="cover-top">
+      <div class="masthead">VOGUE</div>
+      <div class="issue-meta">September 2026  •  Issue No. 1045</div>
+    </div>
 
-  <header class="hud">
-    <div class="hud-group">
-      <div class="hud-stat">
-        <span class="hud-label">Simulacro</span>
-        <span class="hud-val danger" id="stat-simulacro">45%</span>
+    <div class="cover-sides">
+      <div class="side-left">
+        THE<br />
+        SEPTEMBER<br />
+        ISSUE
       </div>
-      <div class="hud-stat">
-        <span class="hud-label">Autoestima</span>
-        <span class="hud-val warn" id="stat-autoestima">100%</span>
+      <div class="side-right">
+        NEW<br />
+        COUTURE
       </div>
     </div>
-    <div class="hud-tag" id="stat-mode">TALLE ÚNICO</div>
-  </header>
+  </div>
+
+  <div class="cut-line left" aria-hidden="true"></div>
+  <div class="cut-line right" aria-hidden="true"></div>
 
   <main id="stage" aria-live="polite"></main>
 
+  <footer class="editorial-footer">
+    <span>Hiperreal · Error 404</span>
+    <strong>Abril Mancuso</strong>
+  </footer>
+
   <section id="collapse-gate" aria-modal="true" role="dialog">
     <div class="collapse-card">
-      <div class="collapse-eyebrow">Sistema saturado</div>
-      <h2>No podés cerrar un mandato desde adentro.</h2>
+      <div class="stamp-pill">Copia sin original</div>
+      <h2>No se cierra reintentando.</h2>
       <p>
-        Cuanto más intentás reintentar o encajar en la copia sin original,
-        más alertas exige el sistema.
+        Cuanto más intentás ajustar tu cuerpo a la tapa, más cosas aparecen para corregir.
       </p>
       <button class="exit-btn" id="btn-exit">Salir de la hiperrealidad</button>
     </div>
   </section>
 
-  <section id="final-screen" aria-label="Cierre conceptual">
+  <section id="final-screen" aria-label="Cierre de la obra">
     <div class="final-inner">
-      <div class="final-badge">Simulacro interrumpido</div>
+      <div class="final-topbar">
+        <span>VOGUE · Hiperreal</span>
+        <span>Issue No. 1045</span>
+      </div>
+
+      <span class="final-kicker">Simulacro interrumpido</span>
       <h1 class="final-title">Tu cuerpo no es un <em>error 404</em>.</h1>
-      <div class="final-divider"></div>
 
       <p class="final-copy">
-        Cada ventana que no pudiste cerrar reproduce el mismo mecanismo que
-        sostiene la tapa: un estándar fabricado digitalmente que se presenta
-        como norma y cobra su precio en tiempo, cenas canceladas y salud mental.
+        Las ventanas que acabás de intentar cerrar funcionan igual que la portada que tenés enfrente:
+        muestran un cuerpo fabricado que no existe y te empujan a corregirte una y otra vez para alcanzarlo.
       </p>
       <p class="final-copy">
-        Reconocer que la imagen es una <strong>copia sin original</strong> y
-        no una medida humana rompe el hechizo del consumo y devuelve espacio
-        al cuerpo real.
+        Ese ideal no habla de salud ni de belleza real. Se sostiene a base de retoque, cenas canceladas,
+        horas frente al espejo y la sensación permanente de estar ocupando demasiado espacio.
       </p>
 
-      <div class="theory-grid">
-        <div class="theory-box">
-          <span>Jean Baudrillard · Hiperrealidad y Valor de Signo</span>
+      <div class="theory-list">
+        <div class="theory-item">
+          <span>Jean Baudrillard · Hiperrealidad y valor de signo</span>
           <p>
-            El cuerpo hegemónico funciona como simulacro: no refleja la
-            realidad, la reemplaza. Su valor no está en el bienestar sino en el
-            signo de aceptación que promete.
+            La imagen retocada deja de representar un cuerpo real y pasa a reemplazarlo. Es una copia sin
+            original que se persigue por la validación que promete, no por bienestar.
           </p>
         </div>
-        <div class="theory-box">
-          <span>Edgar Morin · Complejidad y Principio Hologramático</span>
+        <div class="theory-item">
+          <span>Edgar Morin · Complejidad y principio hologramático</span>
           <p>
-            El paradigma de la simplificación recorta lo diverso para meterlo en
-            un molde único. En cada tapa y en cada pantalla (la parte) opera la
-            presión de toda la cultura mediática (el todo).
+            El mandato reduce la diversidad humana a un talle único imposible. En una sola tapa —o en una
+            sola pantalla— se condensa toda la presión estética de la cultura.
           </p>
         </div>
       </div>
 
-      <button class="restart-btn" id="btn-restart">Reiniciar experiencia</button>
+      <button class="restart-btn" id="btn-restart">Volver a empezar</button>
     </div>
 
     <footer class="final-signature">
-      <span><strong>Abril Mancuso</strong> · Obra interactiva · 2026</span>
-      <span>HIPERREAL // ERROR 404</span>
+      <span><strong>Abril Mancuso</strong> · 2026</span>
+      <span>Obra interactiva</span>
     </footer>
   </section>
 
-  <footer class="bottom-bar">
-    <span>HIPERREAL // ERROR 404</span>
-    <strong>Abril Mancuso</strong>
-  </footer>
-
   <script>
     const stage = document.getElementById("stage");
-    const statSimulacro = document.getElementById("stat-simulacro");
-    const statAutoestima = document.getElementById("stat-autoestima");
-    const statMode = document.getElementById("stat-mode");
     const collapseGate = document.getElementById("collapse-gate");
     const finalScreen = document.getElementById("final-screen");
     const btnExit = document.getElementById("btn-exit");
@@ -638,83 +607,59 @@
 
     const ALERTS = [
       {
-        title: "ERROR_404.exe",
-        style: "",
+        title: "",
         heading: "ERROR 404: Cuerpo real no encontrado.",
-        body: "La biología actual no coincide con la tapa. ¿Deseás reintentar el ajuste?",
-        tag: "SIMULACRO — NO CONSUMIR",
-        tagStyle: "",
+        body: "",
         btn1: "Reintentar",
         btn2: "Cancelar"
       },
       {
-        title: "LICUAR_85.sys",
-        style: "",
-        heading: "Herramienta Licuar: +85% aplicada",
-        body: "Se detectó volumen fuera del molde editorial. Recortar excedente en cintura.",
-        tag: "EXCESO EN RETOQUE",
-        tagStyle: "orange",
-        btn1: "Recortar",
-        btn2: "Ignorar"
-      },
-      {
-        title: "VALOR_DE_SIGNO.dll",
-        style: "alert-black",
-        heading: "Pago requerido para validación",
-        body: "Precio del estándar: 3 cenas canceladas y 4 horas frente al espejo.",
-        tag: "VALOR DE SIGNO: HORAS DE VIDA",
-        tagStyle: "yellow",
-        btn1: "Aceptar costo",
+        title: "Ajuste de imagen",
+        heading: "Herramienta Licuar: +85%",
+        body: "Reducir cintura para encajar en el talle único.",
+        btn1: "Aplicar",
         btn2: "Cancelar"
       },
       {
-        title: "TALLE_UNICO.cfg",
-        style: "",
-        heading: "100% Ficción — No ocupar espacio",
-        body: "Advertencia: tu cuerpo excede el paradigma de la simplificación.",
-        tag: "REDUCE TU COMPLEJIDAD",
-        tagStyle: "",
-        btn1: "Comprimir",
-        btn2: "Cerrar"
-      },
-      {
-        title: "ALGORITMO_OK.exe",
-        style: "alert-red",
-        heading: "Copia sin original detectada",
-        body: "Zoom 400%: eliminar poros, textura y cualquier rasgo humano visible.",
-        tag: "APROBADO POR EL ALGORITMO",
-        tagStyle: "orange",
-        btn1: "Reintentar",
+        title: "Retoque",
+        heading: "Eliminar textura de piel",
+        body: "Todavía se ven poros y marcas reales.",
+        btn1: "Suavizar",
         btn2: "Omitir"
       },
       {
-        title: "OFERTA_LIMITADA.exe",
-        style: "alert-black",
-        heading: "Rebajado: Autoestima -50%",
-        body: "Canjeá tu salud mental por aprobación inmediata en pantalla.",
-        tag: "OFERTA: TU SALUD MENTAL",
-        tagStyle: "yellow",
-        btn1: "Canjear",
+        title: "Confirmación",
+        heading: "¿Cancelar la cena de hoy?",
+        body: "Precio del estándar: 3 cenas canceladas.",
+        btn1: "Confirmar",
         btn2: "Cancelar"
       },
       {
-        title: "HOLOGRAMATICO.sys",
-        style: "alert-red",
-        heading: "El todo opera dentro de la parte",
-        body: "Una sola pantalla alcanza para reproducir la exigencia de todo el sistema.",
-        tag: "EXCESO EN SIMPLIFICACIÓN",
-        tagStyle: "",
+        title: "Recordatorio",
+        heading: "Volver a mirarse al espejo",
+        body: "Llevás 4 horas buscando qué recortar.",
         btn1: "Reintentar",
+        btn2: "Cerrar"
+      },
+      {
+        title: "Talle único",
+        heading: "No ocupar espacio",
+        body: "Tu cuerpo excede las medidas de la tapa.",
+        btn1: "Recortar",
+        btn2: "Cancelar"
+      },
+      {
+        title: "Comparación activa",
+        heading: "Autoestima: -50%",
+        body: "¿Seguir scrolleando para buscar referencias?",
+        btn1: "Seguir",
         btn2: "Salir"
       },
       {
-        title: "TICKET_HIPERREAL.log",
-        style: "alert-red",
-        heading: "TOTAL: TU TIEMPO / TU EXISTENCIA",
-        body: "1x Cintura inexistente · 1x Piel sin poros · 5x Momentos perdidos.",
-        tag: "UNIVERSO HIPERREAL",
-        tagStyle: "orange",
-        btn1: "Pagar",
+        title: "Advertencia",
+        heading: "No se puede cerrar",
+        body: "El ideal que intentás alcanzar es una copia sin original.",
+        btn1: "Reintentar",
         btn2: "Cancelar"
       }
     ];
@@ -725,46 +670,30 @@
 
     const warnIconSVG = `
       <svg class="win-icon" viewBox="0 0 32 32" aria-hidden="true">
-        <polygon points="16,3 30,28 2,28" fill="#f7ea2e" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="14.7" y="11" width="2.6" height="9" fill="#111111"/>
-        <rect x="14.7" y="22" width="2.6" height="2.8" fill="#111111"/>
+        <polygon points="16,3 30,28 2,28" fill="#f5d52c" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="14.8" y="11" width="2.4" height="9" fill="#111111"/>
+        <rect x="14.8" y="22" width="2.4" height="2.6" fill="#111111"/>
       </svg>
     `;
-
-    function updateHUD() {
-      const simulacro = Math.min(100, 45 + step * 8);
-      const autoestima = Math.max(-50, 100 - step * 22);
-      statSimulacro.textContent = simulacro + "%";
-      statAutoestima.textContent = autoestima + "%";
-
-      if (step >= 5) {
-        statMode.textContent = "SATURACIÓN";
-        statMode.style.background = "#ff4f24";
-      } else if (step >= 2) {
-        statMode.textContent = "SIMULACRO ACTIVO";
-        statMode.style.background = "#f7ea2e";
-      } else {
-        statMode.textContent = "TALLE ÚNICO";
-        statMode.style.background = "#f7ea2e";
-      }
-    }
 
     function createPopup(data, centered = false) {
       const win = document.createElement("div");
       win.className = "win-popup";
       win.style.zIndex = ++zCounter;
 
+      const bodyHTML = data.body
+        ? `<strong>${data.heading}</strong><span>${data.body}</span>`
+        : `<span>${data.heading}</span>`;
+
       win.innerHTML = `
-        <div class="win-titlebar ${data.style}">
+        <div class="win-titlebar">
           <span>${data.title}</span>
-          <button class="win-close" type="button" aria-label="Intentar cerrar">×</button>
+          <button class="win-close" type="button" aria-label="Cerrar">×</button>
         </div>
         <div class="win-body">
           ${warnIconSVG}
           <div class="win-text">
-            <strong>${data.heading}</strong>
-            <span>${data.body}</span>
-            <div class="win-tag ${data.tagStyle}">${data.tag}</div>
+            ${bodyHTML}
           </div>
         </div>
         <div class="win-actions">
@@ -777,16 +706,18 @@
 
       const stageRect = stage.getBoundingClientRect();
       const winRect = win.getBoundingClientRect();
-      const pad = 12;
-      const maxX = Math.max(pad, stageRect.width - winRect.width - pad);
-      const maxY = Math.max(pad, stageRect.height - winRect.height - pad);
+      const padX = 14;
+      const topSafe = 110;
+      const bottomSafe = 24;
+      const maxX = Math.max(padX, stageRect.width - winRect.width - padX);
+      const maxY = Math.max(topSafe, stageRect.height - winRect.height - bottomSafe);
 
       if (centered) {
         win.style.left = Math.round((stageRect.width - winRect.width) / 2) + "px";
         win.style.top = Math.round((stageRect.height - winRect.height) / 2) + "px";
       } else {
-        const randX = pad + Math.random() * (maxX - pad);
-        const randY = pad + Math.random() * (maxY - pad);
+        const randX = padX + Math.random() * (maxX - padX);
+        const randY = topSafe + Math.random() * Math.max(10, maxY - topSafe);
         win.style.left = Math.round(randX) + "px";
         win.style.top = Math.round(randY) + "px";
       }
@@ -808,7 +739,7 @@
       void stage.offsetWidth;
       stage.classList.add("shake");
       if (navigator.vibrate) {
-        navigator.vibrate(25);
+        navigator.vibrate(20);
       }
     }
 
@@ -816,26 +747,23 @@
       if (collapsed) return;
 
       step++;
-      updateHUD();
       triggerShake();
 
       if (step < ALERTS.length) {
         createPopup(ALERTS[step], false);
 
-        // Desde el cuarto intento empieza a multiplicarse de a dos
         if (step >= 4 && step < ALERTS.length - 1) {
           setTimeout(() => {
             if (!collapsed) {
-              const extra = ALERTS[Math.floor(Math.random() * ALERTS.length)];
+              const extra = ALERTS[Math.floor(Math.random() * (ALERTS.length - 1)) + 1];
               createPopup(extra, false);
             }
-          }, 140);
+          }, 150);
         }
       } else {
         collapsed = true;
-        // Ráfaga final antes del colapso
         [1, 3, 5].forEach((idx, i) => {
-          setTimeout(() => createPopup(ALERTS[idx], false), i * 90);
+          setTimeout(() => createPopup(ALERTS[idx], false), i * 95);
         });
         setTimeout(() => {
           collapseGate.classList.add("visible");
@@ -850,7 +778,6 @@
       collapsed = false;
       collapseGate.classList.remove("visible");
       finalScreen.classList.remove("visible");
-      updateHUD();
       createPopup(ALERTS[0], true);
     }
 

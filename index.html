@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HIPERREAL // ERROR 404 — Abril Mancuso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f2efe9;
+      --ink: #111111;
+      --win-bg: #d4d0c8;
+      --win-bar-1: #0a246a;
+      --win-bar-2: #3a6ea5;
+      --neon-orange: #ff4f24;
+      --neon-yellow: #f7ea2e;
+      --stamp-red: #b8292f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: "Space Mono", ui-monospace, Menlo, monospace;
+      user-select: none;
+    }
+
+    /* Fondo editorial sutil conectado con la gigantografía */
+    .editorial-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 64px 20px 56px;
+      background-image:
+        radial-gradient(rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+    }
+
+    .bg-masthead {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(3.6rem, 18vw, 9rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.85;
+      color: rgba(17, 17, 17, 0.08);
+      text-align: center;
+    }
+
+    .bg-cutline {
+      position: fixed;
+      top: 56px;
+      bottom: 40px;
+      width: 1px;
+      border-left: 1.5px dashed rgba(17, 17, 17, 0.2);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-cutline.left { left: 16px; }
+    .bg-cutline.right { right: 16px; }
+
+    .bg-sub {
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(17, 17, 17, 0.38);
+    }
+
+    /* Barra superior de estado (HUD) */
+    .hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: #111111;
+      color: #f2efe9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      z-index: 900;
+      border-bottom: 2px solid var(--neon-orange);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .hud-label {
+      font-size: 9px;
+      color: #9e9b93;
+      text-transform: uppercase;
+    }
+
+    .hud-val {
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .hud-val.danger { color: var(--neon-orange); }
+    .hud-val.warn { color: var(--neon-yellow); }
+
+    .hud-tag {
+      background: var(--neon-yellow);
+      color: #111111;
+      font-weight: 700;
+      font-size: 10px;
+      padding: 3px 7px;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+    }
+
+    /* Escenario de pop-ups */
+    #stage {
+      position: fixed;
+      inset: 50px 0 36px 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    #stage.shake {
+      animation: stageShake 0.28s linear 2;
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 3px); }
+      50% { transform: translate(4px, -3px); }
+      75% { transform: translate(-3px, -2px); }
+    }
+
+    /* Ventana retro estilo póster */
+    .win-popup {
+      position: absolute;
+      width: min(320px, calc(100vw - 26px));
+      background: var(--win-bg);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.28);
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      color: #000000;
+      animation: popIn 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.88); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .win-titlebar {
+      background: linear-gradient(90deg, var(--win-bar-1), var(--win-bar-2));
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .win-titlebar.alert-red {
+      background: linear-gradient(90deg, #7c1116, var(--stamp-red));
+    }
+
+    .win-titlebar.alert-black {
+      background: #111111;
+      color: var(--neon-yellow);
+    }
+
+    .win-close {
+      width: 18px;
+      height: 16px;
+      background: var(--win-bg);
+      color: #000000;
+      border-top: 1.5px solid #ffffff;
+      border-left: 1.5px solid #ffffff;
+      border-right: 1.5px solid #404040;
+      border-bottom: 1.5px solid #404040;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .win-close:active {
+      border-top: 1.5px solid #404040;
+      border-left: 1.5px solid #404040;
+      border-right: 1.5px solid #ffffff;
+      border-bottom: 1.5px solid #ffffff;
+    }
+
+    .win-body {
+      padding: 14px 12px 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .win-icon {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+    }
+
+    .win-text {
+      font-size: 13px;
+      line-height: 1.38;
+    }
+
+    .win-text strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .win-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 5px;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .win-tag.orange {
+      background: var(--neon-orange);
+      color: #111111;
+    }
+
+    .win-tag.yellow {
+      background: var(--neon-yellow);
+      color: #111111;
+    }
+
+    .win-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px 12px;
+    }
+
+    .win-btn {
+      min-width: 92px;
+      padding: 6px 12px;
+      background: var(--win-bg);
+      color: #000000;
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+      font-size: 12px;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      cursor: pointer;
+    }
+
+    .win-btn.primary {
+      outline: 1px dotted #000000;
+      outline-offset: -4px;
+      font-weight: 700;
+    }
+
+    .win-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: translate(1px, 1px);
+    }
+
+    /* Overlay de colapso para salir del bucle */
+    #collapse-gate {
+      position: fixed;
+      inset: 50px 0 36px 0;
+      z-index: 950;
+      background: rgba(17, 17, 17, 0.72);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #collapse-gate.visible {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .collapse-card {
+      width: min(340px, 100%);
+      background: #111111;
+      color: #f2efe9;
+      border: 2px solid var(--neon-orange);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 6px 6px 0 var(--neon-yellow);
+    }
+
+    .collapse-eyebrow {
+      display: inline-block;
+      background: var(--neon-orange);
+      color: #111111;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .collapse-card h2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 24px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .collapse-card p {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d7d3ca;
+      margin-bottom: 18px;
+    }
+
+    .exit-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--neon-yellow);
+      color: #111111;
+      border: none;
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .exit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Pantalla final editorial */
+    #final-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: #0e0e0e;
+      color: #f2efe9;
+      display: none;
+      overflow-y: auto;
+      padding: 36px 22px 44px;
+    }
+
+    #final-screen.visible {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.45s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .final-inner {
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .final-badge {
+      display: inline-block;
+      border: 1px solid var(--neon-orange);
+      color: var(--neon-orange);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      margin-bottom: 20px;
+    }
+
+    .final-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2rem, 8.5vw, 3.1rem);
+      line-height: 1.05;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .final-title em {
+      font-style: italic;
+      color: var(--neon-yellow);
+    }
+
+    .final-divider {
+      width: 52px;
+      height: 2px;
+      background: var(--neon-orange);
+      margin-bottom: 20px;
+    }
+
+    .final-copy {
+      font-size: 13px;
+      line-height: 1.68;
+      color: #dedad0;
+      margin-bottom: 16px;
+    }
+
+    .final-copy strong {
+      color: #ffffff;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 22px 0 26px;
+    }
+
+    .theory-box {
+      border: 1px solid rgba(242, 239, 233, 0.2);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px 14px;
+    }
+
+    .theory-box span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--neon-yellow);
+      margin-bottom: 4px;
+    }
+
+    .theory-box p {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cfcbc1;
+    }
+
+    .restart-btn {
+      background: transparent;
+      color: #f2efe9;
+      border: 1px solid rgba(242, 239, 233, 0.45);
+      padding: 10px 16px;
+      font-family: "Space Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .restart-btn:hover {
+      background: #f2efe9;
+      color: #0e0e0e;
+    }
+
+    .final-signature {
+      max-width: 540px;
+      width: 100%;
+      margin: 34px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(242, 239, 233, 0.18);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #9e9a90;
+    }
+
+    .final-signature strong {
+      color: #f2efe9;
+      font-weight: 700;
+    }
+
+    /* Barra fija inferior visible durante toda la experiencia */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: #111111;
+      color: #f2efe9;
+      border-top: 1px solid rgba(242, 239, 233, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      z-index: 980;
+    }
+
+    .bottom-bar strong {
+      color: var(--neon-yellow);
+    }
+  </style>
+</head>
+<body>
+  <div class="editorial-bg" aria-hidden="true">
+    <div class="bg-masthead">VOGUE</div>
+    <div class="bg-sub">Exceso en simulacro · Exceso en simplificación</div>
+    <div class="bg-masthead">COUTURE</div>
+  </div>
+  <div class="bg-cutline left" aria-hidden="true"></div>
+  <div class="bg-cutline right" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="hud-group">
+      <div class="hud-stat">
+        <span class="hud-label">Simulacro</span>
+        <span class="hud-val danger" id="stat-simulacro">45%</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">Autoestima</span>
+        <span class="hud-val warn" id="stat-autoestima">100%</span>
+      </div>
+    </div>
+    <div class="hud-tag" id="stat-mode">TALLE ÚNICO</div>
+  </header>
+
+  <main id="stage" aria-live="polite"></main>
+
+  <section id="collapse-gate" aria-modal="true" role="dialog">
+    <div class="collapse-card">
+      <div class="collapse-eyebrow">Sistema saturado</div>
+      <h2>No podés cerrar un mandato desde adentro.</h2>
+      <p>
+        Cuanto más intentás reintentar o encajar en la copia sin original,
+        más alertas exige el sistema.
+      </p>
+      <button class="exit-btn" id="btn-exit">Salir de la hiperrealidad</button>
+    </div>
+  </section>
+
+  <section id="final-screen" aria-label="Cierre conceptual">
+    <div class="final-inner">
+      <div class="final-badge">Simulacro interrumpido</div>
+      <h1 class="final-title">Tu cuerpo no es un <em>error 404</em>.</h1>
+      <div class="final-divider"></div>
+
+      <p class="final-copy">
+        Cada ventana que no pudiste cerrar reproduce el mismo mecanismo que
+        sostiene la tapa: un estándar fabricado digitalmente que se presenta
+        como norma y cobra su precio en tiempo, cenas canceladas y salud mental.
+      </p>
+      <p class="final-copy">
+        Reconocer que la imagen es una <strong>copia sin original</strong> y
+        no una medida humana rompe el hechizo del consumo y devuelve espacio
+        al cuerpo real.
+      </p>
+
+      <div class="theory-grid">
+        <div class="theory-box">
+          <span>Jean Baudrillard · Hiperrealidad y Valor de Signo</span>
+          <p>
+            El cuerpo hegemónico funciona como simulacro: no refleja la
+            realidad, la reemplaza. Su valor no está en el bienestar sino en el
+            signo de aceptación que promete.
+          </p>
+        </div>
+        <div class="theory-box">
+          <span>Edgar Morin · Complejidad y Principio Hologramático</span>
+          <p>
+            El paradigma de la simplificación recorta lo diverso para meterlo en
+            un molde único. En cada tapa y en cada pantalla (la parte) opera la
+            presión de toda la cultura mediática (el todo).
+          </p>
+        </div>
+      </div>
+
+      <button class="restart-btn" id="btn-restart">Reiniciar experiencia</button>
+    </div>
+
+    <footer class="final-signature">
+      <span><strong>Abril Mancuso</strong> · Obra interactiva · 2026</span>
+      <span>HIPERREAL // ERROR 404</span>
+    </footer>
+  </section>
+
+  <footer class="bottom-bar">
+    <span>HIPERREAL // ERROR 404</span>
+    <strong>Abril Mancuso</strong>
+  </footer>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const statSimulacro = document.getElementById("stat-simulacro");
+    const statAutoestima = document.getElementById("stat-autoestima");
+    const statMode = document.getElementById("stat-mode");
+    const collapseGate = document.getElementById("collapse-gate");
+    const finalScreen = document.getElementById("final-screen");
+    const btnExit = document.getElementById("btn-exit");
+    const btnRestart = document.getElementById("btn-restart");
+
+    const ALERTS = [
+      {
+        title: "ERROR_404.exe",
+        style: "",
+        heading: "ERROR 404: Cuerpo real no encontrado.",
+        body: "La biología actual no coincide con la tapa. ¿Deseás reintentar el ajuste?",
+        tag: "SIMULACRO — NO CONSUMIR",
+        tagStyle: "",
+        btn1: "Reintentar",
+        btn2: "Cancelar"
+      },
+      {
+        title: "LICUAR_85.sys",
+        style: "",
+        heading: "Herramienta Licuar: +85% aplicada",
+        body: "Se detectó volumen fuera del molde editorial. Recortar excedente en cintura.",
+        tag: "EXCESO EN RETOQUE",
+        tagStyle: "orange",
+        btn1: "Recortar",
+        btn2: "Ignorar"
+      },
+      {
+        title: "VALOR_DE_SIGNO.dll",
+        style: "alert-black",
+        heading: "Pago requerido para validación",
+        body: "Precio del estándar: 3 cenas canceladas y 4 horas frente al espejo.",
+        tag: "VALOR DE SIGNO: HORAS DE VIDA",
+        tagStyle: "yellow",
+        btn1: "Aceptar costo",
+        btn2: "Cancelar"
+      },
+      {
+        title: "TALLE_UNICO.cfg",
+        style: "",
+        heading: "100% Ficción — No ocupar espacio",
+        body: "Advertencia: tu cuerpo excede el paradigma de la simplificación.",
+        tag: "REDUCE TU COMPLEJIDAD",
+        tagStyle: "",
+        btn1: "Comprimir",
+        btn2: "Cerrar"
+      },
+      {
+        title: "ALGORITMO_OK.exe",
+        style: "alert-red",
+        heading: "Copia sin original detectada",
+        body: "Zoom 400%: eliminar poros, textura y cualquier rasgo humano visible.",
+        tag: "APROBADO POR EL ALGORITMO",
+        tagStyle: "orange",
+        btn1: "Reintentar",
+        btn2: "Omitir"
+      },
+      {
+        title: "OFERTA_LIMITADA.exe",
+        style: "alert-black",
+        heading: "Rebajado: Autoestima -50%",
+        body: "Canjeá tu salud mental por aprobación inmediata en pantalla.",
+        tag: "OFERTA: TU SALUD MENTAL",
+        tagStyle: "yellow",
+        btn1: "Canjear",
+        btn2: "Cancelar"
+      },
+      {
+        title: "HOLOGRAMATICO.sys",
+        style: "alert-red",
+        heading: "El todo opera dentro de la parte",
+        body: "Una sola pantalla alcanza para reproducir la exigencia de todo el sistema.",
+        tag: "EXCESO EN SIMPLIFICACIÓN",
+        tagStyle: "",
+        btn1: "Reintentar",
+        btn2: "Salir"
+      },
+      {
+        title: "TICKET_HIPERREAL.log",
+        style: "alert-red",
+        heading: "TOTAL: TU TIEMPO / TU EXISTENCIA",
+        body: "1x Cintura inexistente · 1x Piel sin poros · 5x Momentos perdidos.",
+        tag: "UNIVERSO HIPERREAL",
+        tagStyle: "orange",
+        btn1: "Pagar",
+        btn2: "Cancelar"
+      }
+    ];
+
+    let step = 0;
+    let zCounter = 20;
+    let collapsed = false;
+
+    const warnIconSVG = `
+      <svg class="win-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,3 30,28 2,28" fill="#f7ea2e" stroke="#111111" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="14.7" y="11" width="2.6" height="9" fill="#111111"/>
+        <rect x="14.7" y="22" width="2.6" height="2.8" fill="#111111"/>
+      </svg>
+    `;
+
+    function updateHUD() {
+      const simulacro = Math.min(100, 45 + step * 8);
+      const autoestima = Math.max(-50, 100 - step * 22);
+      statSimulacro.textContent = simulacro + "%";
+      statAutoestima.textContent = autoestima + "%";
+
+      if (step >= 5) {
+        statMode.textContent = "SATURACIÓN";
+        statMode.style.background = "#ff4f24";
+      } else if (step >= 2) {
+        statMode.textContent = "SIMULACRO ACTIVO";
+        statMode.style.background = "#f7ea2e";
+      } else {
+        statMode.textContent = "TALLE ÚNICO";
+        statMode.style.background = "#f7ea2e";
+      }
+    }
+
+    function createPopup(data, centered = false) {
+      const win = document.createElement("div");
+      win.className = "win-popup";
+      win.style.zIndex = ++zCounter;
+
+      win.innerHTML = `
+        <div class="win-titlebar ${data.style}">
+          <span>${data.title}</span>
+          <button class="win-close" type="button" aria-label="Intentar cerrar">×</button>
+        </div>
+        <div class="win-body">
+          ${warnIconSVG}
+          <div class="win-text">
+            <strong>${data.heading}</strong>
+            <span>${data.body}</span>
+            <div class="win-tag ${data.tagStyle}">${data.tag}</div>
+          </div>
+        </div>
+        <div class="win-actions">
+          <button class="win-btn primary" type="button">${data.btn1}</button>
+          <button class="win-btn" type="button">${data.btn2}</button>
+        </div>
+      `;
+
+      stage.appendChild(win);
+
+      const stageRect = stage.getBoundingClientRect();
+      const winRect = win.getBoundingClientRect();
+      const pad = 12;
+      const maxX = Math.max(pad, stageRect.width - winRect.width - pad);
+      const maxY = Math.max(pad, stageRect.height - winRect.height - pad);
+
+      if (centered) {
+        win.style.left = Math.round((stageRect.width - winRect.width) / 2) + "px";
+        win.style.top = Math.round((stageRect.height - winRect.height) / 2) + "px";
+      } else {
+        const randX = pad + Math.random() * (maxX - pad);
+        const randY = pad + Math.random() * (maxY - pad);
+        win.style.left = Math.round(randX) + "px";
+        win.style.top = Math.round(randY) + "px";
+      }
+
+      win.addEventListener("pointerdown", () => {
+        win.style.zIndex = ++zCounter;
+      });
+
+      win.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleInteraction();
+        });
+      });
+    }
+
+    function triggerShake() {
+      stage.classList.remove("shake");
+      void stage.offsetWidth;
+      stage.classList.add("shake");
+      if (navigator.vibrate) {
+        navigator.vibrate(25);
+      }
+    }
+
+    function handleInteraction() {
+      if (collapsed) return;
+
+      step++;
+      updateHUD();
+      triggerShake();
+
+      if (step < ALERTS.length) {
+        createPopup(ALERTS[step], false);
+
+        // Desde el cuarto intento empieza a multiplicarse de a dos
+        if (step >= 4 && step < ALERTS.length - 1) {
+          setTimeout(() => {
+            if (!collapsed) {
+              const extra = ALERTS[Math.floor(Math.random() * ALERTS.length)];
+              createPopup(extra, false);
+            }
+          }, 140);
+        }
+      } else {
+        collapsed = true;
+        // Ráfaga final antes del colapso
+        [1, 3, 5].forEach((idx, i) => {
+          setTimeout(() => createPopup(ALERTS[idx], false), i * 90);
+        });
+        setTimeout(() => {
+          collapseGate.classList.add("visible");
+        }, 420);
+      }
+    }
+
+    function init() {
+      stage.innerHTML = "";
+      step = 0;
+      zCounter = 20;
+      collapsed = false;
+      collapseGate.classList.remove("visible");
+      finalScreen.classList.remove("visible");
+      updateHUD();
+      createPopup(ALERTS[0], true);
+    }
+
+    btnExit.addEventListener("click", () => {
+      collapseGate.classList.remove("visible");
+      finalScreen.classList.add("visible");
+    });
+
+    btnRestart.addEventListener("click", init);
+
+    window.addEventListener("load", init);
+  </script>
+</body>
+</html>
